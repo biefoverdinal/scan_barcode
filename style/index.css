@@ -1,0 +1,333 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #000;
+    color: #fff;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#scanner-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#camera-feed {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: #000;
+    display: block;
+}
+
+#scanner-overlay {
+    position: absolute;
+    top: -200px;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Frame scanner dengan sudut */
+#scanner-overlay::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 280px;
+    height: 180px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 12px;
+    background: linear-gradient(to right,
+            transparent 0%,
+            transparent 45%,
+            rgba(255, 255, 255, 0.1) 50%,
+            transparent 55%,
+            transparent 100%);
+    box-shadow:
+        0 0 20px rgba(255, 255, 255, 0.3),
+        inset 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+/* Sudut frame scanner */
+#scanner-overlay::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 280px;
+    height: 180px;
+    border-radius: 12px;
+    background:
+        linear-gradient(90deg, #00ff41 0%, transparent 30%) top left,
+        linear-gradient(180deg, #00ff41 0%, transparent 30%) top left,
+        linear-gradient(270deg, #00ff41 0%, transparent 30%) top right,
+        linear-gradient(180deg, #00ff41 0%, transparent 30%) top right,
+        linear-gradient(90deg, #00ff41 0%, transparent 30%) bottom left,
+        linear-gradient(0deg, #00ff41 0%, transparent 30%) bottom right,
+        linear-gradient(270deg, #00ff41 0%, transparent 30%) bottom right,
+        linear-gradient(0deg, #00ff41 0%, transparent 30%) bottom left;
+    background-size: 40px 40px;
+    background-repeat: no-repeat;
+    background-position:
+        top left, top left, top right, top right,
+        bottom left, bottom right, bottom right, bottom left;
+}
+
+/* Garis scan bergerak */
+.scan-line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 260px;
+    height: 2px;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            #00ff41 20%,
+            #00ff41 80%,
+            transparent 100%);
+    box-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
+    animation: scanning 2s ease-in-out infinite;
+}
+
+@keyframes scanning {
+    0% {
+        transform: translate(-50%, -50%) translateY(-80px);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) translateY(80px);
+        opacity: 0;
+    }
+}
+
+/* Status text */
+#status {
+    position: absolute;
+    bottom: 120px;
+    left: 20px;
+    right: 20px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    z-index: 20;
+    max-width: 320px;
+    margin: 0 auto;
+}
+
+/* Controls */
+.controls {
+    position: absolute;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    z-index: 20;
+}
+
+.btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn:hover,
+.btn:focus {
+    background: rgba(255, 255, 255, 1);
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn:active {
+    transform: scale(0.95);
+}
+
+/* Loading state */
+.loading #status {
+    background: rgba(0, 100, 200, 0.9);
+}
+
+.loading .scan-line {
+    animation-duration: 1s;
+}
+
+/* Success state */
+.success #status {
+    background: rgba(0, 150, 0, 0.9);
+    color: #fff;
+}
+
+.success .scan-line {
+    background: linear-gradient(90deg,
+            transparent 0%,
+            #00ff00 20%,
+            #00ff00 80%,
+            transparent 100%);
+    box-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+    animation: none;
+    opacity: 1;
+}
+
+/* Error state */
+.error #status {
+    background: rgba(200, 0, 0, 0.9);
+    color: #fff;
+}
+
+.error .scan-line {
+    display: none;
+}
+
+/* Responsif untuk landscape mode */
+@media screen and (orientation: landscape) {
+
+    #scanner-overlay::before,
+    #scanner-overlay::after {
+        width: 350px;
+        height: 200px;
+    }
+
+    .scan-line {
+        width: 330px;
+    }
+
+    #status {
+        bottom: 80px;
+        font-size: 14px;
+    }
+
+    .controls {
+        bottom: 20px;
+    }
+
+    .btn {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+}
+
+/* Untuk device dengan tinggi kecil */
+@media screen and (max-height: 600px) {
+
+    #scanner-overlay::before,
+    #scanner-overlay::after {
+        width: 250px;
+        height: 150px;
+    }
+
+    .scan-line {
+        width: 230px;
+    }
+
+    #status {
+        bottom: 80px;
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+
+    .controls {
+        bottom: 20px;
+        gap: 15px;
+    }
+
+    .btn {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+}
+
+/* Untuk device sangat kecil */
+@media screen and (max-width: 350px) {
+
+    #scanner-overlay::before,
+    #scanner-overlay::after {
+        width: 220px;
+        height: 140px;
+    }
+
+    .scan-line {
+        width: 200px;
+    }
+
+    #status {
+        font-size: 14px;
+        left: 10px;
+        right: 10px;
+    }
+}
+
+/* Dark mode optimization */
+@media (prefers-color-scheme: dark) {
+    .btn {
+        background: rgba(50, 50, 50, 0.9);
+        color: #fff;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn:hover,
+    .btn:focus {
+        background: rgba(70, 70, 70, 1);
+    }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+    .scan-line {
+        animation: none;
+        opacity: 0.8;
+    }
+
+    .btn {
+        transition: none;
+    }
+}
